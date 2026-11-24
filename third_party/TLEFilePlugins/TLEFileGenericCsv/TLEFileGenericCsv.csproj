@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyTitle>TLEFileGenericCsv</AssemblyTitle>
+    <Product>TLEFileGenericCsv</Product>
+    <Copyright>Eric R. Zimmerman 2027</Copyright>
+    <LangVersion>10</LangVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ITLEFileSpec\ITLEFileSpec.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="TLEFile.Test" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,4 @@
+{
+  "build": { "beforeBuildCommand": "" },
+  "bundle": { "targets": ["appimage"], "useLocalToolsDir": false }
+}

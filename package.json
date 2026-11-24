@@ -1,0 +1,15 @@
+{
+  "name": "timeline-reviewer",
+  "private": true,
+  "license": "MIT",
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.17.0",
+  "engines": { "node": ">=26.13.0" },
+  "scripts": {
+    "tauri": "tauri",
+    "e2e": "bash scripts/e2e.sh"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.12.4"
+  }
+}

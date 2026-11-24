@@ -1,0 +1,50 @@
+#cloud-config
+# Autoinstall seed for the VM kit base images. Placeholders: @SSH_PUBKEY@, @EXTRA_PACKAGES@.
+# Everything here is harness plumbing (login, ssh, no prompts). It adds no AppImage dependency:
+# no libfuse2, no WebKitGTK. See README.md "What 'clean' means".
+autoinstall:
+  version: 1
+  locale: en_US.UTF-8
+  keyboard: {layout: us}
+  timezone: UTC
+  identity:
+    hostname: tlr-vm
+    username: tester
+    password: "$6$tlrsalt0123$RkafCdADeYY6OD0EFMeAKu9et268ijPKZYpRy7L3yjjAsLWbYrn35Yknieg//w7I9WOot9JX53oJ0XwpOV1jB0"
+  ssh:
+    install-server: true
+    allow-pw: false
+    authorized-keys:
+      - "@SSH_PUBKEY@"
+  # Any en* interface gets DHCP. The server installer otherwise writes a netplan file that names the installer's
+  # NIC (enp0s6, from its PCI slot there), and a run with other devices in front of the NIC finds no network.
+  network:
+    version: 2
+    ethernets:
+      all-en:
+        match: {name: "en*"}
+        dhcp4: true
+  storage:
+    layout:
+      name: direct
+@EXTRA_PACKAGES@
+  updates: security
+  shutdown: poweroff
+  late-commands:
+    # Passwordless sudo for the harness; no first-run wizard; autologin; no screen lock; no apt timers.
+    - |
+      curtin in-target --target=/target -- sh -c '
+        echo "tester ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/90-tlr-vm && chmod 440 /etc/sudoers.d/90-tlr-vm
+        mkdir -p /etc/gdm3 /etc/dconf/profile /etc/dconf/db/local.d /etc/apt/apt.conf.d
+        printf "[daemon]\nAutomaticLoginEnable=true\nAutomaticLogin=tester\n" > /etc/gdm3/custom.conf
+        printf "user-db:user\nsystem-db:local\n" > /etc/dconf/profile/user
+        printf "[org/gnome/desktop/screensaver]\nlock-enabled=false\nidle-activation-enabled=false\n[org/gnome/desktop/session]\nidle-delay=uint32 0\n[org/gnome/desktop/notifications]\nshow-banners=false\n[org/gnome/settings-daemon/plugins/power]\nsleep-inactive-ac-type=\"nothing\"\n" > /etc/dconf/db/local.d/00-tlr-vm
+        dconf update
+        printf "APT::Periodic::Update-Package-Lists \"0\";\nAPT::Periodic::Unattended-Upgrade \"0\";\n" > /etc/apt/apt.conf.d/99-tlr-vm
+        # A desktop ISO has the user (and its home) at this point; a server ISO creates them on first boot, and a
+        # mkdir here would leave /home/tester owned by root. add-desktop.sh does this step for server bases.
+        if [ -d /home/tester ]; then
+          mkdir -p /home/tester/.config && touch /home/tester/.config/gnome-initial-setup-done && chown -R tester:tester /home/tester/.config
+        fi
+        true
+      '

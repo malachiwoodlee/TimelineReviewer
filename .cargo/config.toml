@@ -1,0 +1,12 @@
+[alias]
+xtask = "run --quiet --package xtask --"
+
+[build]
+# The target dir is the default (./target). To share one across checkouts, make
+# ./target a symlink to it, or set CARGO_TARGET_DIR; no machine path is kept in this file.
+# One heavy build leaves room for the webview, the editor, and the OS.
+jobs = 4
+
+[env]
+# Minimum macOS 14.0 for every C/C++ compile, DuckDB included.
+MACOSX_DEPLOYMENT_TARGET = "14.0"

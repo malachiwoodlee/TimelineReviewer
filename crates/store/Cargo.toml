@@ -1,0 +1,20 @@
+[package]
+name = "timeline-reviewer-store"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+timeline-reviewer-core.workspace = true
+duckdb.workspace = true
+arrow.workspace = true
+thiserror.workspace = true
+libc.workspace = true
+
+[dev-dependencies]
+# Parameter tests run a real planner `Plan` (and its `tl_*` functions) through the store.
+timeline-reviewer-query.workspace = true
+
+[lints]
+workspace = true

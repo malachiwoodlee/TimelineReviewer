@@ -1,0 +1,20 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyTitle>TLEFileTimelines</AssemblyTitle>
+    <Product>TLEFileTimelines</Product>
+    <Copyright>Eric R. Zimmerman 2027</Copyright>
+    <LangVersion>10</LangVersion>
+  </PropertyGroup>
+ 
+  <ItemGroup>
+    <ProjectReference Include="..\ITLEFileSpec\ITLEFileSpec.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+
+  </ItemGroup>
+  <ItemGroup>
+    <!-- CsvLoader: compiled into each plugin assembly -->
+    <Compile Include="..\Shared\CsvLoader.cs" Link="Shared\CsvLoader.cs" />
+  </ItemGroup>
+</Project>

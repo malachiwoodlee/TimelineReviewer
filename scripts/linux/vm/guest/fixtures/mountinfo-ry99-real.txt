@@ -1,0 +1,1 @@
+5940 35 0:87 / /tmp/.mount_TimeliKglAfm ro,nosuid,nodev,relatime shared:619 - fuse.TimelineReviewer_0.1.0_aarch64.AppImage TimelineReviewer_0.1.0_aarch64.AppImage ro,user_id=1000,group_id=1000

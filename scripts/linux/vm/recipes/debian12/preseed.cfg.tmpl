@@ -1,0 +1,55 @@
+# Debian 12 (bookworm) preseed for the VM kit base image. NOT WIRED IN: nothing in the kit reads this
+# yet (tle-ry9.45). Placeholder: @SSH_PUBKEY@ (the harness public key, as install-base.sh fills it for
+# the Ubuntu seed). Second placeholder: @GDM_CONF_DEBIAN@, filled from PINS.env. UNVERIFIED: Debian's GDM
+# file name was never checked (PINS.env says UNVERIFIED until a booted guest confirms it). A rendered
+# preseed that still holds an @NAME@ placeholder or the word UNVERIFIED must not be used: the renderer
+# has to refuse it. Harness plumbing only: login, ssh, no prompts. No AppImage dependency is added
+# (no libfuse2, no WebKitGTK). See README.md in this folder.
+d-i debian-installer/locale string en_US.UTF-8
+d-i keyboard-configuration/xkb-keymap select us
+d-i netcfg/choose_interface select auto
+d-i netcfg/get_hostname string tlr-vm
+d-i netcfg/get_domain string
+d-i netcfg/hostname string tlr-vm
+d-i mirror/country string manual
+d-i mirror/protocol string http
+d-i mirror/http/hostname string deb.debian.org
+d-i mirror/http/directory string /debian
+d-i mirror/http/proxy string
+# No root login; the harness user gets sudo in late_command.
+d-i passwd/root-login boolean false
+d-i passwd/make-user boolean true
+d-i passwd/user-fullname string tester
+d-i passwd/username string tester
+d-i passwd/user-password-crypted password $6$tlrsalt0123$RkafCdADeYY6OD0EFMeAKu9et268ijPKZYpRy7L3yjjAsLWbYrn35Yknieg//w7I9WOot9JX53oJ0XwpOV1jB0
+d-i clock-setup/utc boolean true
+d-i time/zone string UTC
+d-i clock-setup/ntp boolean false
+# One disk, one partition (plus the EFI partition the installer adds on UEFI guests).
+d-i partman-auto/method string regular
+d-i partman-auto/choose_recipe select atomic
+d-i partman-partitioning/confirm_write_new_label boolean true
+d-i partman/choose_partition select finish
+d-i partman/confirm boolean true
+d-i partman/confirm_nooverwrite boolean true
+# GNOME desktop, the standard system utilities, and an ssh server. xdotool and ydotool are what prep.sh
+# installs on Ubuntu; installing them here would put them in the base and break the control diff, so
+# they stay out. prep.sh installs them into each run's overlay.
+tasksel tasksel/first multiselect standard, gnome-desktop, ssh-server
+d-i pkgsel/include string sudo
+d-i pkgsel/upgrade select none
+popularity-contest popularity-contest/participate boolean false
+d-i grub-installer/only_debian boolean true
+d-i grub-installer/bootdev string default
+d-i debian-installer/add-kernel-opts string console=ttyAMA0 console=ttyS0
+d-i finish-install/reboot_in_progress note
+d-i debian-installer/exit/poweroff boolean true
+# Passwordless sudo, the harness ssh key (password login off), GDM autologin, no screen lock, no apt timers.
+d-i preseed/late_command string \
+  in-target sh -c 'echo "tester ALL=(ALL) NOPASSWD:ALL" > /etc/sudoers.d/90-tlr-vm && chmod 440 /etc/sudoers.d/90-tlr-vm'; \
+  in-target sh -c 'install -d -m 700 -o tester -g tester /home/tester/.ssh && echo "@SSH_PUBKEY@" > /home/tester/.ssh/authorized_keys && chown tester:tester /home/tester/.ssh/authorized_keys && chmod 600 /home/tester/.ssh/authorized_keys'; \
+  in-target sh -c 'printf "PasswordAuthentication no\n" > /etc/ssh/sshd_config.d/90-tlr-vm.conf'; \
+  in-target sh -c 'mkdir -p /etc/gdm3 /etc/dconf/profile /etc/dconf/db/local.d /etc/apt/apt.conf.d; printf "[daemon]\nAutomaticLoginEnable=true\nAutomaticLogin=tester\n" > @GDM_CONF_DEBIAN@'; \
+  in-target sh -c 'printf "user-db:user\nsystem-db:local\n" > /etc/dconf/profile/user; printf "[org/gnome/desktop/screensaver]\nlock-enabled=false\nidle-activation-enabled=false\n[org/gnome/desktop/session]\nidle-delay=uint32 0\n[org/gnome/desktop/notifications]\nshow-banners=false\n[org/gnome/settings-daemon/plugins/power]\nsleep-inactive-ac-type=\"nothing\"\n" > /etc/dconf/db/local.d/00-tlr-vm; dconf update'; \
+  in-target sh -c 'printf "APT::Periodic::Update-Package-Lists \"0\";\nAPT::Periodic::Unattended-Upgrade \"0\";\n" > /etc/apt/apt.conf.d/99-tlr-vm'; \
+  in-target sh -c 'mkdir -p /home/tester/.config && touch /home/tester/.config/gnome-initial-setup-done && chown -R tester:tester /home/tester/.config'

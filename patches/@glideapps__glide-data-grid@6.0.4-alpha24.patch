@@ -1,0 +1,112 @@
+diff --git a/dist/esm/internal/data-grid/render/data-grid-lib.js b/dist/esm/internal/data-grid/render/data-grid-lib.js
+index 57c07978f83c4a5403ff135107703f17225b4819..be4f3a8d019dfd004b935e45eaabae3bc8dead3b 100644
+--- a/dist/esm/internal/data-grid/render/data-grid-lib.js
++++ b/dist/esm/internal/data-grid/render/data-grid-lib.js
+@@ -608,6 +608,10 @@ export function computeBounds(col, row, width, height, groupHeaderHeight, totalH
+             const delta = row - cellYOffset;
+             result.y += delta * rowHeight;
+         }
++        else if (rowHeight.index !== undefined) {
++            // PATCH(timeline-reviewer): the distance between two rows is a difference of two index lookups.
++            result.y += rowHeight.index.yOf(row) - rowHeight.index.yOf(cellYOffset);
++        }
+         else {
+             for (let r = cellYOffset; r !== row; r += dir) {
+                 result.y += rowHeight(r) * dir;
+diff --git a/dist/esm/internal/data-grid/render/data-grid-render.blit.js b/dist/esm/internal/data-grid/render/data-grid-render.blit.js
+index 3c1fc83fb82ad614695cbbdc012cbe259ef5506b..d11806be61a686c4c3853b0c9ecf9236f77cc062 100644
+--- a/dist/esm/internal/data-grid/render/data-grid-render.blit.js
++++ b/dist/esm/internal/data-grid/render/data-grid-render.blit.js
+@@ -13,6 +13,10 @@ export function blitLastFrame(ctx, blitSource, blitSourceScroll, targetScroll, l
+     if (typeof getRowHeight === "number") {
+         deltaY += (maxY - minY) * getRowHeight;
+     }
++    else if (getRowHeight.index !== undefined) {
++        // PATCH(timeline-reviewer): the scrolled distance is a difference of two index lookups.
++        deltaY += getRowHeight.index.yOf(maxY) - getRowHeight.index.yOf(minY);
++    }
+     else {
+         for (let i = minY; i < maxY; i++) {
+             deltaY += getRowHeight(i);
+diff --git a/dist/esm/internal/scrolling-data-grid/infinite-scroller.js b/dist/esm/internal/scrolling-data-grid/infinite-scroller.js
+index 68ba470515643587d884204109f61e48ec1b252a..bfd3b45dceab5de8e43b403c5460cf7225adf8da 100644
+--- a/dist/esm/internal/scrolling-data-grid/infinite-scroller.js
++++ b/dist/esm/internal/scrolling-data-grid/infinite-scroller.js
+@@ -73,6 +73,8 @@ export const InfiniteScroller = p => {
+   // Track the virtual scroll position directly for smooth scrolling
+   const virtualScrollY = React.useRef(0);
+   const lastScrollY = React.useRef(0);
++  // PATCH(timeline-reviewer): when the last wheel event arrived (performance.now() ms); see onScroll.
++  const lastWheelAt = React.useRef(-Infinity);
+   const scroller = React.useRef(null);
+   const dpr = typeof window === "undefined" ? 1 : window.devicePixelRatio;
+   const lastDpr = React.useRef(dpr);
+@@ -138,7 +140,18 @@ export const InfiniteScroller = p => {
+     if (scrollableHeight > 0 && scrollHeight > el.scrollHeight + 5) {
+       // For large jumps (scrollbar interaction) or edge positions,
+       // recalculate position based on percentage
+-      if (Math.abs(delta) > 2000 || newY === 0 || newY === scrollableHeight) {
++      // PATCH(timeline-reviewer): a wheel or trackpad fling is smooth by construction. When a frame runs
++      // late the next scroll event carries two frames of delta (over 2,000 px), and the absolute
++      // recompute below jumped the view by thousands of rows (tle-kbu.45.3). While wheel events are
++      // arriving, large deltas keep the 1:1 delta tracking; scrollbar drags, keys and programmatic
++      // scrolls (no wheel event in the last 150 ms) still re-sync from the scroll percentage.
++      // The app marks its own scrollTop writes (Go to Line, next match, selection moves) with
++      // `el.__tleProgrammaticAt = performance.now()`; one within 250 ms always re-syncs, even
++      // while trackpad momentum is still delivering wheel events (tle-kbu.65.4).
++      const now = performance.now();
++      const programmatic = el.__tleProgrammaticAt !== undefined && now - el.__tleProgrammaticAt < 250;
++      const wheeling = !programmatic && now - lastWheelAt.current < 150;
++      if (Math.abs(delta) > 2000 && !wheeling || newY === 0 || newY === scrollableHeight) {
+         const scrollProgress = Math.max(0, Math.min(1, newY / scrollableHeight));
+         const virtualScrollableHeight = scrollHeight - cHeight;
+         virtualY = scrollProgress * virtualScrollableHeight;
+@@ -227,8 +240,12 @@ export const InfiniteScroller = p => {
+   return React.createElement("div", {
+     ref: ref
+   }, React.createElement(ScrollRegionStyle, {
+-    isSafari: browserIsSafari.value
+-  }, React.createElement("div", {
++    isSafari: browserIsSafari.value,
++    // PATCH(timeline-reviewer): remember when a wheel event last arrived (see onScroll).
++    onWheel: () => {
++      lastWheelAt.current = performance.now();
++    }
++  },React.createElement("div", {
+     className: "dvn-underlay"
+   }, children), React.createElement("div", {
+     ref: setRefs,
+diff --git a/dist/esm/internal/scrolling-data-grid/scrolling-data-grid.js b/dist/esm/internal/scrolling-data-grid/scrolling-data-grid.js
+index 0bbaca6210653874bca93dd0b8fc88455fcffe5a..a08d0f76b289226b6dce26adc64890700b2c97a7 100644
+--- a/dist/esm/internal/scrolling-data-grid/scrolling-data-grid.js
++++ b/dist/esm/internal/scrolling-data-grid/scrolling-data-grid.js
+@@ -14,6 +14,10 @@ const GridScroller = p => {
+     if (typeof rowHeight === "number") {
+         height += rows * rowHeight;
+     }
++    else if (rowHeight.index !== undefined) {
++        // PATCH(timeline-reviewer): a row-height index knows the total; skip the O(rows) sum.
++        height += rowHeight.index.total;
++    }
+     else {
+         for (let r = 0; r < rows; r++) {
+             height += rowHeight(r);
+@@ -78,7 +82,17 @@ const GridScroller = p => {
+         }
+         else {
+             let y = 0;
+-            for (let row = 0; row < rows; row++) {
++            let firstRow = 0;
++            if (rowHeight.index !== undefined && rows > 0) {
++                // PATCH(timeline-reviewer): start at the row that contains args.y instead of row 0. Every
++                // row before it takes the first branch below (cellY++, cellBottom++, y += rh), so this
++                // leaves cellY, cellBottom, and y exactly where the full scan would.
++                firstRow = Math.min(rowHeight.index.rowAtY(args.y), rows - 1);
++                y = rowHeight.index.yOf(firstRow);
++                cellY = firstRow;
++                cellBottom = firstRow;
++            }
++            for (let row = firstRow; row < rows; row++) {
+                 const rh = rowHeight(row);
+                 const cy = y + (smoothScrollY ? 0 : rh / 2);
+                 if (args.y >= y + rh) {

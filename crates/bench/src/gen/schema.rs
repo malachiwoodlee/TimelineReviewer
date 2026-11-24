@@ -1,0 +1,45 @@
+//! MFTECmd `$MFT` schema (33 columns), the header the file-type table claims as `TLEFileEZTools.MFT`.
+//! The engine adds Line and Tag, which makes the 35 visible columns of P3 and P8.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Kind {
+    Str,
+    Int,
+    Bool,
+    Ticks,
+}
+
+pub const COLS: [(&str, Kind); 33] = [
+    ("EntryNumber", Kind::Int),
+    ("SequenceNumber", Kind::Int),
+    ("InUse", Kind::Bool),
+    ("ParentEntryNumber", Kind::Int),
+    ("ParentSequenceNumber", Kind::Int),
+    ("ParentPath", Kind::Str),
+    ("FileName", Kind::Str),
+    ("Extension", Kind::Str),
+    ("FileSize", Kind::Int),
+    ("ReferenceCount", Kind::Int),
+    ("ReparseTarget", Kind::Str),
+    ("IsDirectory", Kind::Bool),
+    ("HasAds", Kind::Bool),
+    ("IsAds", Kind::Bool),
+    ("SI<FN", Kind::Bool),
+    ("uSecZeros", Kind::Bool),
+    ("Copied", Kind::Bool),
+    ("SiFlags", Kind::Str),
+    ("NameType", Kind::Str),
+    ("Created0x10", Kind::Ticks),
+    ("Created0x30", Kind::Ticks),
+    ("LastModified0x10", Kind::Ticks),
+    ("LastModified0x30", Kind::Ticks),
+    ("LastRecordChange0x10", Kind::Ticks),
+    ("LastRecordChange0x30", Kind::Ticks),
+    ("LastAccess0x10", Kind::Ticks),
+    ("LastAccess0x30", Kind::Ticks),
+    ("UpdateSequenceNumber", Kind::Int),
+    ("LogfileSequenceNumber", Kind::Int),
+    ("SecurityId", Kind::Int),
+    ("ObjectIdFileDroid", Kind::Str),
+    ("LoggedUtilStream", Kind::Str),
+    ("ZoneIdContents", Kind::Str),
+];

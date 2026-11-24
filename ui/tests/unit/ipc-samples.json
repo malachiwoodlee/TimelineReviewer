@@ -1,0 +1,456 @@
+{
+  "fetchPageRequest": {
+    "columns": [
+      "Line"
+    ],
+    "count": 256,
+    "fileId": 7,
+    "generation": 3,
+    "start": 0
+  },
+  "fetchTallRowsRequest": {
+    "columns": [
+      "ZoneIdContents",
+      "ZoneInfo"
+    ],
+    "fileId": 7,
+    "generation": 3
+  },
+  "fileSchema": {
+    "columns": [
+      {
+        "name": "Line",
+        "ty": "uInt64",
+        "visible": true
+      }
+    ],
+    "fileId": 7,
+    "fileType": "TLEFileEZTools.Boot"
+  },
+  "filterNodes": {
+    "and": {
+      "children": [
+        {
+          "name": "A",
+          "op": "column"
+        },
+        {
+          "name": "B",
+          "op": "column"
+        }
+      ],
+      "op": "and"
+    },
+    "arithmetic": {
+      "arith": "mod",
+      "left": {
+        "name": "A",
+        "op": "column"
+      },
+      "op": "arithmetic",
+      "right": {
+        "op": "literal",
+        "value": {
+          "t": "int64",
+          "v": "2"
+        }
+      }
+    },
+    "between": {
+      "high": {
+        "op": "literal",
+        "value": {
+          "t": "int64",
+          "v": "9"
+        }
+      },
+      "low": {
+        "op": "literal",
+        "value": {
+          "t": "int64",
+          "v": "1"
+        }
+      },
+      "op": "between",
+      "operand": {
+        "name": "A",
+        "op": "column"
+      }
+    },
+    "column": {
+      "name": "ArtifactName",
+      "op": "column"
+    },
+    "compare": {
+      "cmp": "ge",
+      "left": {
+        "name": "A",
+        "op": "column"
+      },
+      "op": "compare",
+      "right": {
+        "op": "literal",
+        "value": {
+          "t": "int64",
+          "v": "3"
+        }
+      }
+    },
+    "function": {
+      "args": [
+        {
+          "name": "Color",
+          "op": "column"
+        },
+        {
+          "op": "literal",
+          "value": {
+            "t": "text",
+            "v": "LogFile"
+          }
+        }
+      ],
+      "name": "StartsWith",
+      "op": "function"
+    },
+    "in": {
+      "op": "in",
+      "operand": {
+        "name": "EventId",
+        "op": "column"
+      },
+      "values": [
+        {
+          "op": "literal",
+          "value": {
+            "t": "int64",
+            "v": "4624"
+          }
+        },
+        {
+          "op": "literal",
+          "value": {
+            "t": "int64",
+            "v": "4625"
+          }
+        }
+      ]
+    },
+    "isNull": {
+      "op": "isNull",
+      "operand": {
+        "name": "A",
+        "op": "column"
+      }
+    },
+    "like": {
+      "op": "like",
+      "operand": {
+        "name": "A",
+        "op": "column"
+      },
+      "pattern": {
+        "op": "literal",
+        "value": {
+          "t": "text",
+          "v": "%x%"
+        }
+      }
+    },
+    "literal": {
+      "op": "literal",
+      "value": {
+        "t": "ticks",
+        "v": "638975232001234567"
+      }
+    },
+    "not": {
+      "child": {
+        "name": "A",
+        "op": "column"
+      },
+      "op": "not"
+    },
+    "or": {
+      "children": [
+        {
+          "name": "A",
+          "op": "column"
+        },
+        {
+          "name": "B",
+          "op": "column"
+        }
+      ],
+      "op": "or"
+    },
+    "unsupported": {
+      "op": "unsupported",
+      "text": "Sum([A])"
+    }
+  },
+  "findQuery": {
+    "condition": "startsWith",
+    "mode": "filter",
+    "parser": "exact",
+    "text": "svchost"
+  },
+  "ipcErrorFailed": {
+    "kind": "failed",
+    "message": "boom"
+  },
+  "ipcErrorStale": {
+    "kind": "staleGeneration"
+  },
+  "ipcErrorUnknownFile": {
+    "kind": "unknownFile"
+  },
+  "layoutModel": {
+    "columns": [
+      {
+        "field": "Line",
+        "index": 0,
+        "pinned": true,
+        "visible": true,
+        "width": 64
+      }
+    ],
+    "fileTypeId": "TLEFileEZTools.EvtxECmd",
+    "filter": {
+      "criteria": "[EventId] In (4624, 4625)",
+      "enabled": true
+    },
+    "find": {
+      "condition": "contains",
+      "mode": "highlight",
+      "parser": "mixed",
+      "text": ""
+    },
+    "findBehavior": "filter",
+    "formatRules": [
+      {
+        "appearance": {
+          "background": "#F3F1EA",
+          "bold": false,
+          "font": null,
+          "text": null
+        },
+        "applyToRow": false,
+        "column": "LongDescription",
+        "columnApplyTo": "Channel",
+        "enabled": true,
+        "expression": "StartsWith([Color], 'LogFile')",
+        "globalCopy": true,
+        "kind": "expression",
+        "name": "Format0"
+      }
+    ],
+    "formatVersion": 1,
+    "groups": [
+      "Channel"
+    ],
+    "recentFilters": [
+      "[ArtifactName] = 'Registry'"
+    ],
+    "showAutoFilterRow": true,
+    "showGroupPanel": true,
+    "sort": [
+      {
+        "direction": "ascending",
+        "field": "TimeCreated"
+      }
+    ]
+  },
+  "nativeAppearanceChanged": {
+    "dark": true,
+    "event": "appearanceChanged"
+  },
+  "nativeEventName": "native-event",
+  "nativeFilesOpened": {
+    "event": "filesOpened",
+    "paths": [
+      "/tmp/a.csv"
+    ],
+    "sessions": [
+      "/tmp/s.tle_sess"
+    ]
+  },
+  "nativeMenu": {
+    "event": "menu",
+    "id": "file.open"
+  },
+  "openFileRequest": {
+    "path": "/tmp/a.csv"
+  },
+  "pageColumns": [
+    "__line",
+    "__tag",
+    "__kind",
+    "__depth",
+    "__group_label",
+    "__expanded",
+    "__row_style",
+    "__cell_style",
+    "__highlights"
+  ],
+  "setViewStateRequest": {
+    "fileId": 7,
+    "view": {
+      "filter": null,
+      "find": null,
+      "groups": [],
+      "sort": [],
+      "taggedOnly": false
+    }
+  },
+  "setViewStateRequestFull": {
+    "fileId": 7,
+    "view": {
+      "filter": {
+        "args": [
+          {
+            "name": "LongDescription",
+            "op": "column"
+          },
+          {
+            "op": "literal",
+            "value": {
+              "t": "text",
+              "v": "107"
+            }
+          }
+        ],
+        "name": "Contains",
+        "op": "function"
+      },
+      "find": {
+        "condition": "startsWith",
+        "mode": "filter",
+        "parser": "exact",
+        "text": "svchost"
+      },
+      "groups": [
+        "Channel"
+      ],
+      "sort": [
+        {
+          "direction": "descending",
+          "field": "Line"
+        }
+      ],
+      "taggedOnly": true
+    }
+  },
+  "streamIngestProgress": {
+    "bytesDone": 100,
+    "bytesTotal": 1000,
+    "event": "ingestProgress",
+    "fileId": 7,
+    "rows": 10
+  },
+  "streamLog": {
+    "event": "log",
+    "message": {
+      "file": 7,
+      "level": "warning",
+      "text": "skipped 3 rows"
+    }
+  },
+  "streamStyleChanged": {
+    "event": "styleChanged",
+    "fileId": 7
+  },
+  "streamViewReady": {
+    "event": "viewReady",
+    "fileId": 7,
+    "ready": {
+      "generation": 3,
+      "groupCount": 0,
+      "rowCount": 2000000
+    }
+  },
+  "tallRowsPayload": [
+    2,
+    0,
+    0,
+    0,
+    3,
+    0,
+    0,
+    0,
+    3,
+    0,
+    0,
+    0,
+    10,
+    0,
+    0,
+    0,
+    128,
+    132,
+    30,
+    0,
+    2,
+    0,
+    7,
+    0,
+    255,
+    255,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "values": [
+    {
+      "t": "null"
+    },
+    {
+      "t": "text",
+      "v": "a"
+    },
+    {
+      "t": "int64",
+      "v": "-9223372036854775808"
+    },
+    {
+      "t": "uInt64",
+      "v": "18446744073709551615"
+    },
+    {
+      "t": "double",
+      "v": 1.5
+    },
+    {
+      "t": "bool",
+      "v": true
+    },
+    {
+      "t": "ticks",
+      "v": "638975232001234567"
+    },
+    {
+      "t": "duration",
+      "v": "-638975232001234567"
+    },
+    {
+      "t": "double",
+      "v": "NaN"
+    },
+    {
+      "t": "double",
+      "v": "Infinity"
+    },
+    {
+      "t": "double",
+      "v": "-Infinity"
+    }
+  ],
+  "viewReady": {
+    "generation": 3,
+    "groupCount": 0,
+    "rowCount": 2000000
+  }
+}

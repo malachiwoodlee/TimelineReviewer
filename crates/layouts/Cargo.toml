@@ -1,0 +1,23 @@
+[package]
+name = "timeline-reviewer-layouts"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+timeline-reviewer-core.workspace = true
+# `portable`: criteria text TLE can read (no `ExactIn`) goes into written layouts.
+timeline-reviewer-query.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+# XtraSerializer XML and TLE_settings.xml parsing (SPEC section 3.7.1, 3.9).
+roxmltree = "=0.20.0"
+
+[dev-dependencies]
+sha2 = "=0.10.9"
+tempfile = "=3.27.0"
+
+[lints]
+workspace = true

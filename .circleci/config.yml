@@ -1,0 +1,142 @@
+# Release pipeline. Runs only on version tags (v*): check gate, signed app, DMG, GitHub Release.
+# The contexts and variables it needs are listed in docs/RELEASING.md. Nothing here holds a
+# secret value: tokens come from CircleCI contexts.
+version: 2.1
+
+jobs:
+  release:
+    macos:
+      xcode: "27.0.0"
+    resource_class: m4pro.medium
+    environment:
+      CI: "true"
+      # scripts/release.sh builds only when this is set (it compiles everything, DuckDB included).
+      TLR_RELEASE_OK: "1"
+    steps:
+      - checkout
+
+      - run:
+          name: Check required variables and the tag
+          command: |
+            missing=""
+            for v in GITHUB_TOKEN CIRCLE_TAG; do
+              eval "val=\${$v:-}"
+              [ -n "$val" ] || missing="$missing $v"
+            done
+            if [ -n "$missing" ]; then
+              echo "Missing:$missing (see docs/RELEASING.md)" >&2
+              exit 1
+            fi
+            version="$(python3 -I -c 'import json;print(json.load(open("src-tauri/tauri.conf.json"))["version"])')"
+            if [ "$CIRCLE_TAG" != "v$version" ] && [ "${CIRCLE_TAG%%-*}" != "v$version" ]; then
+              echo "Tag $CIRCLE_TAG does not match the app version $version in src-tauri/tauri.conf.json" >&2
+              exit 1
+            fi
+            if [ -n "${APPLE_API_ISSUER:-}${APPLE_API_KEY:-}${APPLE_API_KEY_PATH:-}${APPLE_ID:-}" ]; then
+              echo "Apple notarization variables present: the DMG will be notarized."
+            else
+              echo "No Apple notarization variables: the DMG will be signed ad-hoc and not notarized."
+            fi
+
+      - run:
+          name: Install Rust (per rust-toolchain.toml)
+          command: |
+            if ! command -v rustup >/dev/null 2>&1; then
+              curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs \
+                | sh -s -- -y --profile minimal --default-toolchain none
+            fi
+            echo 'export PATH="$HOME/.cargo/bin:$PATH"' >> "$BASH_ENV"
+            export PATH="$HOME/.cargo/bin:$PATH"
+            # Reads channel, components, and both macOS targets from rust-toolchain.toml.
+            rustup toolchain install --profile minimal
+            rustc --version
+            rustup target list --installed
+
+      - run:
+          name: Install Node (per .node-version), verified against nodejs.org checksums
+          command: |
+            v="$(tr -d '[:space:]' < .node-version)"
+            base="https://nodejs.org/dist/v${v}"
+            tarball="node-v${v}-darwin-arm64.tar.gz"
+            curl -fsSL -O "${base}/${tarball}"
+            curl -fsSL -O "${base}/SHASUMS256.txt"
+            grep " ${tarball}\$" SHASUMS256.txt | shasum -a 256 -c -
+            mkdir -p "$HOME/node"
+            tar -xzf "$tarball" -C "$HOME/node" --strip-components=1
+            rm -f "$tarball" SHASUMS256.txt
+            echo 'export PATH="$HOME/node/bin:$PATH"' >> "$BASH_ENV"
+            "$HOME/node/bin/node" --version
+
+      - run:
+          name: Install pnpm (version from package.json)
+          command: |
+            pnpm_version="$(python3 -I -c 'import json;print(json.load(open("package.json"))["packageManager"].split("@")[1])')"
+            npm install -g "pnpm@${pnpm_version}"
+            pnpm --version
+
+      - run:
+          name: Point the Cargo target directory at this runner
+          command: echo 'export CARGO_TARGET_DIR="$HOME/cargo-target"' >> "$BASH_ENV"
+
+      - run:
+          name: Install JavaScript dependencies
+          command: pnpm install --frozen-lockfile
+
+      - run:
+          name: Check gate, registry policy
+          command: cargo xtask check-registry
+
+      - run:
+          name: Check gate, Rust tests
+          command: cargo test --workspace
+
+      - run:
+          name: Check gate, clippy
+          command: cargo clippy --workspace --all-targets -- -D warnings
+
+      - run:
+          name: Check gate, ui typecheck and tests
+          command: |
+            pnpm -C ui typecheck
+            pnpm -C ui test
+
+      - run:
+          name: Build, sign, verify, and package the DMG
+          no_output_timeout: 60m
+          command: |
+            export TLR_OUT_DIR="$HOME/release-out"
+            scripts/release.sh
+
+      - store_artifacts:
+          path: ~/release-out
+
+      - run:
+          name: Publish the GitHub Release
+          command: |
+            export GH_TOKEN="$GITHUB_TOKEN"
+            command -v gh >/dev/null 2>&1 || brew install gh
+            repo="${CIRCLE_PROJECT_USERNAME}/${CIRCLE_PROJECT_REPONAME}"
+            flags=""
+            case "$CIRCLE_TAG" in *-*) flags="--prerelease" ;; esac
+            files=("$HOME"/release-out/*.dmg "$HOME"/release-out/*.sha256)
+            if gh release view "$CIRCLE_TAG" --repo "$repo" >/dev/null 2>&1; then
+              gh release upload "$CIRCLE_TAG" "${files[@]}" --repo "$repo" --clobber
+            else
+              gh release create "$CIRCLE_TAG" "${files[@]}" --repo "$repo" \
+                --title "$CIRCLE_TAG" --generate-notes $flags
+            fi
+
+workflows:
+  release:
+    jobs:
+      - release:
+          # github-release: GITHUB_TOKEN.
+          # apple-signing: APPLE_* variables; may exist and be empty (ad-hoc, no notarization).
+          context:
+            - github-release
+            - apple-signing
+          filters:
+            tags:
+              only: /^v.*/
+            branches:
+              ignore: /.*/

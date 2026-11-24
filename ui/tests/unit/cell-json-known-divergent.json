@@ -1,0 +1,37 @@
+[
+  {
+    "input": "{\"a\":[\"{x}\",\"y\"]}",
+    "class": "a list item that is a string wrapped in braces or brackets: the reference reads it as a nested map or list",
+    "port": "{\n  a: \n  [\n    \"{\n      x\n    }\",\n    y\n  ]\n}"
+  },
+  {
+    "input": "{\"a\":[\"[x]\"]}",
+    "class": "a list item that is a string wrapped in braces or brackets: the reference reads it as a nested map or list",
+    "port": "{\n  a: \n  [\n    \"[\n      x\n    ]\"\n  ]\n}"
+  },
+  {
+    "input": "{\"a\":[\"{\\\"b\\\":1}\"]}",
+    "class": "a list item that is a string wrapped in braces or brackets: the reference reads it as a nested map or list",
+    "port": "{\n  a: \n  [\n    \"{\n      \"\"b\"\": 1\n    }\"\n  ]\n}"
+  },
+  {
+    "input": "{\"EventData\":{\"Data\":[\"{0a1b2c3d-0000-0000-0000-000000000000}\",\"Started\"],\"Binary\":\"\"}}",
+    "class": "a list item that is a string wrapped in braces or brackets: the reference reads it as a nested map or list",
+    "port": "{\n  EventData: \n  {\n    Data: \n    [\n      \"{\n        0a1b2c3d-0000-0000-0000-000000000000\n      }\",\n      Started\n    ],\n    Binary: \"\"\n  }\n}"
+  },
+  {
+    "input": "{'a':1}",
+    "class": "a malformed object the reference still reads and dumps; the port returns null and Format falls back to the separator replace",
+    "port": null
+  },
+  {
+    "input": "{a:1}",
+    "class": "a malformed object the reference still reads and dumps; the port returns null and Format falls back to the separator replace",
+    "port": null
+  },
+  {
+    "input": "{\"a\":\"x\" \"b\":2}",
+    "class": "a malformed object the reference still reads and dumps; the port returns null and Format falls back to the separator replace",
+    "port": null
+  }
+]

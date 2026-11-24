@@ -1,0 +1,53 @@
+[package]
+name = "timeline-reviewer-app"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+default-run = "timeline-reviewer"
+
+[[bin]]
+name = "timeline-reviewer"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build.workspace = true
+
+[dependencies]
+timeline-reviewer-core.workspace = true
+timeline-reviewer-engine.workspace = true
+timeline-reviewer-export.workspace = true
+timeline-reviewer-ingest.workspace = true
+timeline-reviewer-query.workspace = true
+timeline-reviewer-sessions.workspace = true
+timeline-reviewer-layouts.workspace = true
+timeline-reviewer-filetypes.workspace = true
+tauri.workspace = true
+tauri-plugin-dialog.workspace = true
+tauri-plugin-clipboard-manager.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+libc.workspace = true
+tauri-plugin-wdio-webdriver = { workspace = true, optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2-app-kit.workspace = true
+objc2-foundation.workspace = true
+
+[dev-dependencies]
+# The window-builder guard tests in aux_windows.rs parse the app's sources. Same version as the
+# lock already holds (tauri's macros use it).
+syn = { version = "2.0.119", features = ["full", "visit"] }
+
+[features]
+# Embedded WebDriver for end-to-end tests (SPEC §4.5). Never enabled in release builds.
+e2e = ["dep:tauri-plugin-wdio-webdriver"]
+# P12 measurement build (M20): the webview opens a fixture and records frames for the external
+# gate-helper's real scroll-wheel runs. Never part of a shipped build; scripts/p12.sh builds it.
+gate-mode = []
+
+[lints]
+workspace = true

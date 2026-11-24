@@ -1,0 +1,12 @@
+packages:
+  - ui
+
+# Build scripts: esbuild needs its postinstall; the WebDriver binaries (edge/gecko) are not used
+# (the e2e path is the embedded driver), so their downloads stay off.
+allowBuilds:
+  esbuild: true
+  edgedriver: false
+  geckodriver: false
+
+patchedDependencies:
+  '@glideapps/glide-data-grid@6.0.4-alpha24': patches/@glideapps__glide-data-grid@6.0.4-alpha24.patch

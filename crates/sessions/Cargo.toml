@@ -1,0 +1,16 @@
+[package]
+name = "timeline-reviewer-sessions"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+thiserror.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+tempfile = "=3.27.0"
+
+[lints]
+workspace = true

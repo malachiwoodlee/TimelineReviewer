@@ -1,0 +1,198 @@
+[
+  {
+    "input": "{\u0022SessionFiles\u0022:\u0022",
+    "via": "json",
+    "result": "error",
+    "exception": "System.IndexOutOfRangeException",
+    "message": "Index was outside the bounds of the array.",
+    "thrown_by": "FromJson\u003CSessionInfo\u003E"
+  },
+  {
+    "input": "{{\u0022Sessio",
+    "via": "json",
+    "result": "error",
+    "exception": "System.IndexOutOfRangeException",
+    "message": "Index was outside the bounds of the array.",
+    "thrown_by": "FromJson\u003CSessionInfo\u003E"
+  },
+  {
+    "input": "{\u0022SessionFiles\u0022:{\u0022/a\u0022:[1]},\u0022x\u0022:\u0022\\x4",
+    "via": "json",
+    "result": "error",
+    "exception": "System.IndexOutOfRangeException",
+    "message": "Index was outside the bounds of the array.",
+    "thrown_by": "FromJson\u003CSessionInfo\u003E"
+  },
+  {
+    "input": "{\u0022\\u12\u0022}",
+    "via": "json",
+    "result": "error",
+    "exception": "System.FormatException",
+    "message": "The input string \u002712\u0022}\u0027 was not in a correct format.",
+    "thrown_by": "FromJson\u003CSessionInfo\u003E"
+  },
+  {
+    "input": "{\u0022SessionFiles\u0022:\uD83D\uDE00{\u0022/a\u0022:[1]}}",
+    "via": "json",
+    "result": "files",
+    "files": [
+      {
+        "path": "\uFFFD{/a:[1]",
+        "tags": null
+      }
+    ]
+  },
+  {
+    "input": "{\u0022SessionFiles\u0022:\uD83D\uDE00{\u0022/a\u0022:[1]}",
+    "via": "json",
+    "result": "files",
+    "files": [
+      {
+        "path": "\uFFFD{/a:[1]",
+        "tags": null
+      }
+    ]
+  },
+  {
+    "input": "[\u0022a\u0022,\uD83D\uDE00]",
+    "via": "legacy",
+    "result": "files",
+    "files": [
+      {
+        "path": "a",
+        "tags": []
+      },
+      {
+        "path": "\uD83D\uDE00",
+        "tags": []
+      }
+    ]
+  },
+  {
+    "input": "[\uD83D\uDE00",
+    "via": "legacy",
+    "result": "files",
+    "files": [
+      {
+        "path": "\uFFFD",
+        "tags": []
+      }
+    ]
+  },
+  {
+    "input": "{\u0022SessionFiles\u0022:{\u0022/a\u0022:[1]}\uD83D\uDE00",
+    "via": "json",
+    "result": "files",
+    "files": [
+      {
+        "path": "/a",
+        "tags": [
+          1
+        ]
+      }
+    ]
+  },
+  {
+    "input": "{\u0022SessionFiles\u0022:{\u0022/a\u0022\uD83D\uDE00[1]}}",
+    "via": "json",
+    "result": "files",
+    "files": []
+  },
+  {
+    "input": " ",
+    "via": "json",
+    "result": "error",
+    "exception": "System.IndexOutOfRangeException",
+    "message": "Index was outside the bounds of the array.",
+    "thrown_by": "FromJson\u003CSessionInfo\u003E"
+  },
+  {
+    "input": "\t\n",
+    "via": "json",
+    "result": "error",
+    "exception": "System.IndexOutOfRangeException",
+    "message": "Index was outside the bounds of the array.",
+    "thrown_by": "FromJson\u003CSessionInfo\u003E"
+  },
+  {
+    "input": "\uFEFF",
+    "via": "json",
+    "result": "nre",
+    "why": "null_session"
+  },
+  {
+    "input": "",
+    "via": "json",
+    "result": "nre",
+    "why": "null_session"
+  },
+  {
+    "input": "{\u0022SessionFiles\u0022:null}",
+    "via": "json",
+    "result": "nre",
+    "why": "null_files"
+  },
+  {
+    "input": "[1, null]",
+    "via": "legacy",
+    "result": "error",
+    "exception": "System.ArgumentNullException",
+    "message": "Value cannot be null. (Parameter \u0027key\u0027)",
+    "thrown_by": "TLE"
+  },
+  {
+    "input": "[\u0022a\\u12\u0022]",
+    "via": "legacy",
+    "result": "error",
+    "exception": "System.IndexOutOfRangeException",
+    "message": "Index was outside the bounds of the array.",
+    "thrown_by": "FromJson"
+  },
+  {
+    "input": "x{\u0022SessionFiles\u0022:{}}",
+    "via": "legacy",
+    "result": "error",
+    "exception": "System.ArgumentNullException",
+    "message": "Value cannot be null. (Parameter \u0027key\u0027)",
+    "thrown_by": "TLE"
+  },
+  {
+    "input": "\u2003{\u0022SessionFiles\u0022:{}}",
+    "via": "legacy",
+    "result": "files",
+    "files": [
+      {
+        "path": "{SessionFiles:{}}",
+        "tags": []
+      }
+    ]
+  },
+  {
+    "input": "{\u0022SessionFiles\u0022:{\u0022\\u12\u0022}}",
+    "via": "json",
+    "result": "files",
+    "files": []
+  },
+  {
+    "input": "{\u0022a\u0022:\u0022\\u12\u0022}",
+    "via": "json",
+    "result": "error",
+    "exception": "System.IndexOutOfRangeException",
+    "message": "Index was outside the bounds of the array.",
+    "thrown_by": "FromJson\u003CSessionInfo\u003E"
+  },
+  {
+    "input": "{\u0022a\u0022:\u0022b",
+    "via": "json",
+    "result": "error",
+    "exception": "System.IndexOutOfRangeException",
+    "message": "Index was outside the bounds of the array.",
+    "thrown_by": "FromJson\u003CSessionInfo\u003E"
+  },
+  {
+    "input": "{\u0022SessionFiles\u0022:{\u0022/a\u0022:[\u0022\\x4\u0022]}}",
+    "via": "json",
+    "result": "files",
+    "files": []
+  }
+]

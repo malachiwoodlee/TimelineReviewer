@@ -1,0 +1,23 @@
+[package]
+name = "timeline-reviewer-query"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+license.workspace = true
+
+[dependencies]
+timeline-reviewer-core.workspace = true
+# Registers the case-folding and sort-key functions the planner's SQL calls (`udf`). Same pin
+# and features as the store crate (workspace dependency), so DuckDB builds once.
+duckdb.workspace = true
+# Text ordering for sorts: the Unicode collation (CLDR root) a .NET culture compare uses. Pinned
+# `=2.4.0` (released 2026-10-22) to match the icu_* crates already in the lockfile.
+icu_collator = "=2.4.0"
+
+[dev-dependencies]
+# Name-parity test only (hit_table), the `init_conn` integration test, and the P7 benchmark; no
+# store code runs in the query crate.
+timeline-reviewer-store.workspace = true
+
+[lints]
+workspace = true

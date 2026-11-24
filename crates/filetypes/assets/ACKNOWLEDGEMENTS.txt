@@ -1,0 +1,9 @@
+TimelineReviewer file-type layer: acknowledgements
+
+The file types, the column definitions, the default layouts, and the color and parsing
+rules in this crate are a licensed derivative of EricZimmerman/TLEFilePlugins at commit
+7199c81ba45a97be74b4e05da43cbaabecccf5ca (MIT License, Copyright (c) Eric R. Zimmerman 2027). The license text is in
+assets/layouts/LICENSE-TLEFilePlugins.txt.
+
+The 190 bundled default layouts (*.layout) are byte-identical to
+TimelineExplorer/Layouts/Default, leftovers included.

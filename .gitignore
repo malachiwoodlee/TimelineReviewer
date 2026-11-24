@@ -1,0 +1,75 @@
+# Local-only reference material (never committed)
+rea/
+
+# Zimmerman's closed-source binaries (do not redistribute)
+TimelineExplorer/
+TimelineExplorer.zip
+
+# macOS
+.DS_Store
+
+# Xcode / SwiftPM
+DerivedData/
+.build/
+*.xcuserstate
+xcuserdata/
+.swiftpm/xcode/
+*.xcscmblueprint
+
+# Local caches
+.cache/
+*.log
+
+# Local tool database files
+.dolt/
+*.db
+.beads-credential-key
+.beads/proxieddb/
+*.gate.lock*
+
+# Local agent tool files
+.claude/
+.codex/
+.cursor/
+.agents/
+
+# Build output and generated data (SPEC §4.1)
+target/
+node_modules/
+ui/dist/
+src-tauri/gen/
+/fixtures/
+
+
+# Not part of the public tree: porting notes, spikes, agent instructions, local issue tracker
+porting-notes/
+spikes/
+/CLAUDE.md
+/AGENTS.md
+.beads/
+__pycache__/
+# No Windows binary is ever tracked in the public tree
+*.dll
+*.exe
+crates/sessions/tests/fixtures/**/*.dll
+# Optional symlink to a shared build directory (see .cargo/config.toml)
+/target
+target-rustup/
+# Release and secrets
+/scratchpad/
+/docs/fidelity/
+*.p8
+*.p12
+*.pem
+*.key
+*.cer
+*.mobileprovision
+.env
+.env.*
+*.dmg
+*.AppImage
+*.dmg.sha256
+*.AppImage.sha256
+SHA256SUMS
+SHA256SUMS.asc
+*.tar.gz
